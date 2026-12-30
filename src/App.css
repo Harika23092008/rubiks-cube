@@ -253,3 +253,14 @@ progress { width: 100%; height: 12px; }
   .lesson-box { flex: 0 1 auto; }
   .learning-section .lesson-buttons { margin-top: 12px; }
 }
+
+/* Formulas beside the instructions */
+.learning-section { max-width: 760px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.lesson-box .columns > p { font-size: 19px; }
+.formulas { background: #1c1c2b; border-radius: 10px; padding: 10px 12px; }
+.formula { margin-bottom: 10px; }
+.formula span { display: block; font-size: 13px; color: #bbbbbb; }
+.formula b { font-size: 18px; color: #ffd84d; }
+.formulas small { display: block; color: #aaaaaa; }
+@media (max-width: 700px) { .columns { grid-template-columns: 1fr; } }

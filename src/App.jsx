@@ -138,15 +138,46 @@ function RubiksCube({ start, current, watching, onMoveComplete }) {
 
 // Each step: what to do, then [situation, moves to press]
 const STEPS = [
-  { title: 'Make the yellow cross', text: 'Bring the 4 yellow edge pieces to the bottom face, one at a time, to make a yellow plus around the yellow centre. The side colours do not need to match yet.' },
-  { title: 'Set the edge pieces', text: 'Turn the bottom face until at least two edges match the centres on their sides. Then swap the two wrong edges, keeping the yellow plus at the bottom.' },
-  { title: 'Set the corner pieces', text: 'Find a corner with yellow in the top layer. Turn the top until it is above its correct place, between its matching colours. Move it down with yellow facing the bottom. Do this for all 4 corners.' },
-  { title: 'Solve the middle layer', text: 'Pick a top edge that has no white and no yellow. Turn the top until its front colour matches the centre. Then move it down to the left or right, towards the centre that matches its other colour.' },
-  { title: 'Solve the top face', text: 'First make a white plus on the top. Then turn each top corner until its white sticker faces up. The top face should be completely white.' },
-  { title: 'Solve the top layer', text: 'Move the top corners to their correct places, then the top edges. Keep white on top. When every side matches its centre, the cube is solved.' },
+  { title: 'Make the yellow cross', text: 'Bring the 4 yellow edge pieces to the bottom face, one at a time, to make a yellow plus around the yellow centre. The side colours do not need to match yet.', options: [
+    ['Yellow is on top: turn the top (U) until it is above an empty bottom place, then turn that side. Front', 'F F'],
+    ['Right', 'R R'], ['Back', 'B B'], ['Left', 'L L'],
+    ['Yellow faces outwards on a top edge, and its top colour matches that side. Front', "U' R' F R"],
+    ['Right', "U' B' R B"], ['Back', "U' L' B L"], ['Left', "U' F' L F"],
+    ['Edge stuck in the middle: lift it out. Front-right', "R U R'"],
+    ['Front-left', "L' U' L"], ['Back-right', "R' U R"], ['Back-left', "L U' L'"],
+    ['Edge wrong at the bottom: turn that side twice to bring it up. Front', 'F F'],
+  ] },
+  { title: 'Set the edge pieces', text: 'Turn the bottom face until at least two edges match the centres on their sides. Then swap the two wrong edges, keeping the yellow plus at the bottom.', options: [
+    ['Swap front and right', "F F U' R R U F F"], ['Swap right and back', "R R U' B B U R R"],
+    ['Swap back and left', "B B U' L L U B B"], ['Swap left and front', "L L U' F F U L L"],
+    ['Swap front and back', 'F F U U B B U U F F'], ['Swap right and left', 'R R U U L L U U R R'],
+  ] },
+  { title: 'Set the corner pieces', text: 'Find a corner with yellow in the top layer. Turn the top until it is above its correct place, between its matching colours. Move it down with yellow facing the bottom. Do this for all 4 corners.', options: [
+    ['Front-right', "R U R' U'"], ['Front-left', "L' U' L U"], ['Back-right', "R' U' R U"], ['Back-left', "L U L' U'"],
+  ] },
+  { title: 'Solve the middle layer', text: 'Pick a top edge that has no white and no yellow. Turn the top until its front colour matches the centre. Then move it down to the left or right, towards the centre that matches its other colour.', options: [
+    ['Front side, goes right', "U R U' R' U' F' U F"], ['Front side, goes left', "U' L' U L U F U' F'"],
+    ['Right side, goes right', "U B U' B' U' R' U R"], ['Right side, goes left', "U' F' U F U R U' R'"],
+    ['Back side, goes right', "U L U' L' U' B' U B"], ['Back side, goes left', "U' R' U R U B U' B'"],
+    ['Left side, goes right', "U F U' F' U' L' U L"], ['Left side, goes left', "U' B' U B U L U' L'"],
+  ] },
+  { title: 'Solve the top face', text: 'First make a white plus on the top. Then turn each top corner until its white sticker faces up. The top face should be completely white.', options: [
+    ['White plus', "F R U R' U' F'"],
+    ['Turn a corner white side up', "R' D' R D"],
+  ] },
+  { title: 'Solve the top layer', text: 'Move the top corners to their correct places, then the top edges. Keep white on top. When every side matches its centre, the cube is solved.', options: [
+    ["Corners: keep front-left", "R' F R' B B R F' R' B B R R"],
+    ["Corners: keep back-left", "F' L F' R R F L' F' R R F F"],
+    ["Corners: keep back-right", "L' B L' F F L B' L' F F L L"],
+    ["Corners: keep front-right", "B' R B' L L B R' B' L L B B"],
+    ['Edges: back matches', "R U' R U R U R U' R' U' R R"], ['Edges: front matches', "L U' L U L U L U' L' U' L L"],
+    ['Edges: right matches', "F U' F U F U F U' F' U' F F"], ['Edges: left matches', "B U' B U B U B U' B' U' B B"],
+  ] },
 ];
 
 const NO_MOVES = [];
+// Writes a repeated move as a double move: F F becomes F2
+const formula = (moves) => moves.replace(/(\w) \1(?= |$)/g, '$12');
 
 function App() {
   const [step, setStep] = useState(0);
@@ -233,7 +264,19 @@ function App() {
           <p className="hold">White on top, Yellow on the bottom, Green in front.</p>
 
           <div className="lesson-box" key={step}>
-            <p>{info.text}</p>
+            <div className="columns">
+              <p>{info.text}</p>
+              <div className="formulas">
+                <h3>Formulas</h3>
+                {info.options.map(([label, moves], i) => (
+                  <div key={i} className="formula">
+                    <span>{label}</span>
+                    <b>{formula(moves)}</b>
+                  </div>
+                ))}
+                <small>R' means hold Shift and press R. R2 means press R twice.</small>
+              </div>
+            </div>
             {step === STEPS.length - 1 && <p className="now">When all six faces match, the cube is solved!</p>}
           </div>
 
